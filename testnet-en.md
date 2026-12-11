@@ -3,12 +3,12 @@
 # ⛓️ Worrell Testnet Full Node & Validator Setup Guide
 
 **A complete guide to running a Worrell testnet full node and registering as a validator**
-*Prebuilt binary or build from source, Cosmovisor, genesis, peers, systemd service, and validator creation — step by step.*
+*Prebuilt binary or build from source, Cosmovisor, genesis, peers, the v0.2.1 upgrade, systemd service, and validator creation — step by step.*
 
-[![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04+-E95420?style=flat-square&logo=ubuntu&logoColor=white)](https://ubuntu.com)
+[![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04-E95420?style=flat-square&logo=ubuntu&logoColor=white)](https://ubuntu.com)
 [![Worrell](https://img.shields.io/badge/Worrell-Testnet-6C4DF6?style=flat-square)](https://worrellchain.com)
-[![Version](https://img.shields.io/badge/Node%20Version-v0.1.2-brightgreen?style=flat-square)](https://github.com/worrellchain/worrell/releases/tag/v0.1.2)
-[![Chain ID](https://img.shields.io/badge/Chain%20ID-worrell--testnet--1-blue?style=flat-square)](https://github.com/worrellchain/networks)
+[![Version](https://img.shields.io/badge/Node%20Version-v0.2.1-brightgreen?style=flat-square)](https://github.com/worrellchain/worrell/releases/tag/v0.2.1)
+[![Chain ID](https://img.shields.io/badge/Chain%20ID-worrell--testnet--2-blue?style=flat-square)](https://github.com/worrellchain/networks/tree/main/worrell-testnet-2)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-yellow?style=flat-square)](LICENSE)
 
 [hazennetworksolutions.com](https://hazennetworksolutions.com)
@@ -17,10 +17,12 @@
 
 ---
 
+> **Note:** `worrell-testnet-1` closed on 24 November 2026. This guide is for `worrell-testnet-2`.
+
 > **Author:** HazenNetworkSolutions
-> **Network:** Worrell Testnet (Chain ID: worrell-testnet-1)
-> **Version:** v0.1.2
-> **Last Updated:** September 2026
+> **Network:** Worrell Testnet (Chain ID: worrell-testnet-2)
+> **Version:** v0.2.1
+> **Last Updated:** December 2026
 
 ---
 
@@ -28,6 +30,7 @@
 
 - [Hardware Requirements](#hardware-requirements)
 - [Network Endpoints](#network-endpoints)
+- [Binary Versions](#binary-versions)
 - [Step 1 — System Verification](#step-1--system-verification)
 - [Step 2 — System Update and Dependencies](#step-2--system-update-and-dependencies)
 - [Step 3 — Install worrelld (choose ONE option)](#step-3--install-worrelld-choose-one-option)
@@ -41,7 +44,7 @@
 - [Step 11 — Create Systemd Service](#step-11--create-systemd-service)
 - [Step 12 — Start the Node](#step-12--start-the-node)
 - [Step 13 — Verify Sync](#step-13--verify-sync)
-- [Step 14 — Create a Wallet and Fund It (Faucet)](#step-14--create-a-wallet-and-fund-it-faucet)
+- [Step 14 — Create a Wallet and Fund It](#step-14--create-a-wallet-and-fund-it)
 - [Step 15 — Register as a Validator](#step-15--register-as-a-validator)
 - [Monitoring & Avoiding Jailing](#monitoring--avoiding-jailing)
 - [Useful Commands](#useful-commands)
@@ -53,9 +56,9 @@
 
 | Component        | Minimum (Testnet) |
 | ---------------- | ------------------ |
-| Operating System | Ubuntu 22.04 LTS   |
+| Operating System | Ubuntu 24.04 LTS   |
 | CPU              | 2 vCPU             |
-| RAM              | 4 GB               |
+| RAM              | 8 GB               |
 | Disk             | 100 GB SSD         |
 | Network          | Stable connection, public IP for P2P |
 
@@ -67,17 +70,34 @@
 
 | Type            | Endpoint                                                                 |
 | ---------------- | ------------------------------------------------------------------------ |
-| Chain ID          | `worrell-testnet-1`                                                     |
-| REST API          | https://worrell.api.t.anode.team (community, by ANODE.TEAM)            |
-| Explorer          | https://test.anode.team/worrell (community, by ANODE.TEAM)             |
-| Genesis           | https://raw.githubusercontent.com/worrellchain/networks/main/worrell-testnet-1/genesis.json |
-| Genesis sha256    | `a81c507b12ba0678c3172394ff4bb03e1c3db60050cc5568c127a24ec19378fd`      |
-| Persistent peer   | `bb9164c1bd9ed9ff2c0fd9e09b23285698e231de@164.68.98.186:26656`          |
-| Faucet            | `POST http://164.68.98.186:4500` (500 WORRELL, 1/hour per address)      |
+| Chain ID          | `worrell-testnet-2`                                                     |
+| RPC               | https://worrell-testnet-2-rpc.hazennetworksolutions.com (Hazen Network Solutions) |
+| REST API          | https://worrell-testnet-2-api.hazennetworksolutions.com (Hazen Network Solutions) |
+| Explorer          | https://explorer.hazennetworksolutions.com/worrell-testnet-2/ (Hazen Network Solutions) |
+| Community RPC     | https://worrell-rpc-t2.crptcpchk.com (crptcpchk) · https://worrell-testnet2-rpc.bonynode.online (BonyNode) |
+| Community API     | https://worrell-api-t2.crptcpchk.com (crptcpchk) · https://worrell-testnet2-api.bonynode.online (BonyNode) |
+| Community explorers | https://xplr.crptcpchk.com/worrell-t2 (crptcpchk) · https://explorer.bonynode.online/worrell-testnet-2 (BonyNode) |
+| Genesis           | https://raw.githubusercontent.com/worrellchain/networks/main/worrell-testnet-2/genesis.json |
+| Genesis sha256    | `ed4555669ba42158ee97a59d9f4b527f8491833848a3e2440d38d127f89a018a`      |
+| Persistent peers  | https://raw.githubusercontent.com/worrellchain/networks/main/worrell-testnet-2/peers.txt |
+| Faucet            | Closed at the moment           |
 | Node source       | https://github.com/worrellchain/worrell                                |
-| Network configs   | https://github.com/worrellchain/networks                               |
+| Network guide     | https://github.com/worrellchain/networks/tree/main/worrell-testnet-2   |
 | Website           | https://worrellchain.com                                               |
 | Validator alerts  | https://t.me/worrellvalidators                                         |
+
+---
+
+## Binary Versions
+
+`worrell-testnet-2` started with `v0.2.0` and was upgraded to `v0.2.1` at height `534400` (governance proposal #4). A node that syncs from genesis must run `v0.2.0` up to that height and `v0.2.1` after it. With Cosmovisor (Step 4) both binaries are placed in advance and the switch happens by itself.
+
+| Upgrade name | Binary | Heights | Release |
+|---|---|---|---|
+| genesis | `v0.2.0` | `1` – `534399` | [v0.2.0](https://github.com/worrellchain/worrell/releases/tag/v0.2.0) |
+| `v0.2.1` | `v0.2.1` | `534400` → | [v0.2.1](https://github.com/worrellchain/worrell/releases/tag/v0.2.1) |
+
+`v0.2.1` is a security patch (CometBFT v0.38.21 → v0.38.27, Cosmos SDK v0.53.6 → v0.53.9) with no state migrations. Details: [UPGRADES.md](https://github.com/worrellchain/worrell/blob/main/docs/UPGRADES.md#upgrade-v021).
 
 ---
 
@@ -106,62 +126,74 @@ sudo apt install -y git curl build-essential jq wget tmux htop unzip
 
 ## Step 3 — Install worrelld (choose ONE option)
 
-There are **two ways** to get the `worrelld` binary — pick **one**, not both:
+There are **two ways** to get the `worrelld` binaries — pick **one**, not both:
 
-- **Option A (recommended):** download the prebuilt tarball. Faster, no build tools needed.
+- **Option A (recommended):** download the prebuilt tarballs. Faster, no build tools needed.
 - **Option B:** build from source. Slower, but lets you audit the code you're running.
 
-Whichever you pick, the result is the same: `worrelld` ends up at `$HOME/go/bin/worrelld`, which is what Cosmovisor (Step 4) expects.
+Whichever you pick, the result is the same: `v0.2.0` at `$HOME/worrell-v0.2.0/worrelld` and `v0.2.1` at `$HOME/worrell-v0.2.1/worrelld`, which is what Cosmovisor (Step 4) expects.
 
 ### Option A — Prebuilt Binary (recommended)
 
-The `worrelld` binary is statically linked and self-contained — no Go toolchain required. Pick the tarball matching your platform from the [releases page](https://github.com/worrellchain/worrell/releases/tag/v0.1.2):
+From `v0.2.0` on, every `worrelld` binary is statically linked and self-contained — no system libraries and no Go toolchain required. Pick the tarballs matching your platform from the releases pages ([v0.2.0](https://github.com/worrellchain/worrell/releases/tag/v0.2.0), [v0.2.1](https://github.com/worrellchain/worrell/releases/tag/v0.2.1)):
 
 | Platform (`uname -s` / `uname -m`) | Tarball |
 |---|---|
-| `Linux` / `x86_64` | `v0.1.2_linux_amd64.tar.gz` |
-| `Linux` / `aarch64` | `v0.1.2_linux_arm64.tar.gz` |
-| `Darwin` / `arm64` (Apple Silicon) | `v0.1.2_darwin_arm64.tar.gz` |
-| `Darwin` / `x86_64` (Intel Mac) | `v0.1.2_darwin_amd64.tar.gz` |
+| `Linux` / `x86_64` | `vX.Y.Z_linux_amd64.tar.gz` |
+| `Linux` / `aarch64` | `vX.Y.Z_linux_arm64.tar.gz` |
+| `Darwin` / `arm64` (Apple Silicon) | `vX.Y.Z_darwin_arm64.tar.gz` |
+| `Darwin` / `x86_64` (Intel Mac) | `vX.Y.Z_darwin_amd64.tar.gz` |
+
+Download both versions and verify them against the `release_checksum` file published with each release (example for `linux_amd64`):
 
 ```bash
 cd $HOME
-curl -LO https://github.com/worrellchain/worrell/releases/download/v0.1.2/v0.1.2_linux_amd64.tar.gz
-
-# Verify against the release_checksum file published on the releases page before extracting
-sha256sum v0.1.2_linux_amd64.tar.gz
-
-tar -xzf v0.1.2_linux_amd64.tar.gz
-mkdir -p $HOME/go/bin && mv worrelld $HOME/go/bin/
-echo 'export PATH=$PATH:$HOME/go/bin' >> ~/.bash_profile
-source ~/.bash_profile
+for V in v0.2.0 v0.2.1; do
+  mkdir -p $HOME/worrell-$V && cd $HOME/worrell-$V
+  curl -LO https://github.com/worrellchain/worrell/releases/download/$V/${V}_linux_amd64.tar.gz
+  curl -LO https://github.com/worrellchain/worrell/releases/download/$V/release_checksum
+  sha256sum -c release_checksum --ignore-missing     # must print: ${V}_linux_amd64.tar.gz: OK
+  tar -xzf ${V}_linux_amd64.tar.gz
+  cd $HOME
+done
 ```
+
+Expected sha256 (`linux_amd64`):
+
+| Tarball | sha256 |
+|---|---|
+| `v0.2.0_linux_amd64.tar.gz` | `1ccccd39d57467236a2f64ee4809fee4de3cc3f1bc02c47e3e22aa9c6b414c76` |
+| `v0.2.1_linux_amd64.tar.gz` | `3c6102d7c6da9fe7fe6606e66035c55458d5318619bd3994c84b2b208706ce68` |
 
 Verify:
 
 ```bash
-worrelld version --long | head -5
-# should report cosmos_sdk_version: v0.53.6
-worrelld --help
+$HOME/worrell-v0.2.0/worrelld version
+# v0.2.0
+$HOME/worrell-v0.2.1/worrelld version --long | grep -E '^(version|commit|cosmos_sdk_version):|cometbft/cometbft@'
+# version: v0.2.1
+# commit: e2af4dc8e1c66d21cc5525af34cd8f22b6f63eb6
+# cosmos_sdk_version: v0.53.9
+# github.com/cometbft/cometbft@v0.38.27
 ```
 
 > ✅ Done? **Skip Option B below** and go straight to [Step 4 — Set Up Cosmovisor](#step-4--set-up-cosmovisor).
 
 ### Option B — Build from Source
 
-> Only do this if you did **not** already install the binary via Option A above.
+> Only do this if you did **not** already install the binaries via Option A above.
 
-Dependencies: **Go 1.25+** (check `go.mod` in the repo for the exact minimum), `git`, `make`, `build-essential`.
+Dependencies: **Go 1.26.10** (the toolchain the official binaries are built with; `go.mod` accepts 1.25.10 or newer), `git`, `make`, `build-essential`.
 
 ```bash
 sudo apt update && sudo apt install -y git curl build-essential
 ```
 
-Install Go 1.25:
+Install Go 1.26.10:
 
 ```bash
-curl -LO https://go.dev/dl/go1.25.13.linux-amd64.tar.gz
-sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf go1.25.13.linux-amd64.tar.gz
+curl -LO https://go.dev/dl/go1.26.10.linux-amd64.tar.gz
+sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf go1.26.10.linux-amd64.tar.gz
 
 [ ! -f ~/.bash_profile ] && touch ~/.bash_profile
 echo 'export PATH=$PATH:/usr/local/go/bin:$HOME/go/bin' >> ~/.bash_profile
@@ -172,19 +204,26 @@ source ~/.bash_profile
 go version
 ```
 
-Clone and build the published release tag:
+Clone and build both release tags:
 
 ```bash
 git clone https://github.com/worrellchain/worrell.git $HOME/worrell
 cd $HOME/worrell
-git checkout v0.1.2
+
+git checkout v0.2.0
 make install
+mkdir -p $HOME/worrell-v0.2.0 && cp $HOME/go/bin/worrelld $HOME/worrell-v0.2.0/
+
+git checkout v0.2.1
+make install
+mkdir -p $HOME/worrell-v0.2.1 && cp $HOME/go/bin/worrelld $HOME/worrell-v0.2.1/
 ```
 
 `make install` compiles `worrelld` and places it in `$HOME/go/bin`.
 
 ```bash
-worrelld version --long | head -5
+$HOME/worrell-v0.2.0/worrelld version     # v0.2.0
+$HOME/worrell-v0.2.1/worrelld version --long | grep -E '^(version|commit|cosmos_sdk_version):'
 ```
 
 ---
@@ -193,23 +232,28 @@ worrelld version --long | head -5
 
 > Continue here regardless of which option you chose in Step 3.
 
-Cosmovisor manages the `worrelld` binary as a subprocess and automates future upgrades (a new binary just gets dropped into the right folder — no manual downtime). Install it and lay out the directory structure:
+Cosmovisor manages the `worrelld` binary as a subprocess and swaps it at upgrade heights. Here it also carries a node that syncs from genesis across the `v0.2.1` upgrade at height `534400`.
+
+Cosmovisor is installed with `go install`. If you chose Option A, install Go first with the commands in [Option B](#option-b--build-from-source) (only the Go part).
 
 ```bash
 go install cosmossdk.io/tools/cosmovisor/cmd/cosmovisor@v1.6.0
 ```
 
-Create the genesis upgrade directory and place the binary:
+Place the genesis binary (`v0.2.0`) and the upgrade binary (`v0.2.1`):
 
 ```bash
 mkdir -p $HOME/.worrell/cosmovisor/genesis/bin
-cp $HOME/go/bin/worrelld $HOME/.worrell/cosmovisor/genesis/bin/
+cp $HOME/worrell-v0.2.0/worrelld $HOME/.worrell/cosmovisor/genesis/bin/
+
+mkdir -p $HOME/.worrell/cosmovisor/upgrades/v0.2.1/bin
+cp $HOME/worrell-v0.2.1/worrelld $HOME/.worrell/cosmovisor/upgrades/v0.2.1/bin/
 ```
 
-Create the symlink so Cosmovisor points to the current version:
+Create the symlinks so Cosmovisor and your shell point to the current version:
 
 ```bash
-sudo ln -sfn $HOME/.worrell/cosmovisor/genesis $HOME/.worrell/cosmovisor/current
+ln -sfn $HOME/.worrell/cosmovisor/genesis $HOME/.worrell/cosmovisor/current
 sudo ln -sfn $HOME/.worrell/cosmovisor/current/bin/worrelld /usr/local/bin/worrelld
 ```
 
@@ -217,10 +261,13 @@ Verify:
 
 ```bash
 cosmovisor version
-worrelld version --long | head -5
+worrelld version                                       # v0.2.0 until the node passes height 534400
+ls $HOME/.worrell/cosmovisor/upgrades/v0.2.1/bin/      # worrelld
 ```
 
-> Future governance upgrades: place the new binary at `$HOME/.worrell/cosmovisor/upgrades/<UPGRADE-NAME>/bin/worrelld`, and Cosmovisor will automatically swap to it when the upgrade height is reached. Announcements are posted on [t.me/worrellvalidators](https://t.me/worrellvalidators).
+> ⚠️ Do **not** start the node from genesis with `v0.2.1`. A node that runs `v0.2.1` below height `534400` stops with `BINARY UPDATED BEFORE TRIGGER! UPGRADE "v0.2.1" - in binary but not executed on chain`.
+
+> Future governance upgrades: place the new binary at `$HOME/.worrell/cosmovisor/upgrades/<UPGRADE-NAME>/bin/worrelld` before the upgrade height, and Cosmovisor will swap to it when that height is reached. Announcements are posted on [t.me/worrellvalidators](https://t.me/worrellvalidators) and in [UPGRADES.md](https://github.com/worrellchain/worrell/blob/main/docs/UPGRADES.md).
 
 ---
 
@@ -231,10 +278,10 @@ Pick a moniker (your node's public display name) and initialize the data directo
 ```bash
 MONIKER="YOUR_MONIKER"
 
-worrelld init "$MONIKER" --chain-id worrell-testnet-1
+worrelld init "$MONIKER" --chain-id worrell-testnet-2 --default-denom uworrell
 
 echo "export MONIKER=$MONIKER" >> $HOME/.bash_profile
-echo "export WORRELL_CHAIN_ID=\"worrell-testnet-1\"" >> $HOME/.bash_profile
+echo "export WORRELL_CHAIN_ID=\"worrell-testnet-2\"" >> $HOME/.bash_profile
 echo "export WORRELL_HOME=\"$HOME/.worrell\"" >> $HOME/.bash_profile
 source $HOME/.bash_profile
 ```
@@ -250,37 +297,48 @@ This populates `~/.worrell` with:
 - `config/node_key.json` — node network identity
 - `cosmovisor/` — Cosmovisor's own directory structure (from Step 4)
 
+Set the client defaults so you don't have to pass `--chain-id` on every command:
+
+```bash
+worrelld config set client chain-id worrell-testnet-2
+```
+
 ---
 
 ## Step 6 — Download and Verify Genesis
 
-Pull the canonical testnet genesis from the official [`worrellchain/networks`](https://github.com/worrellchain/networks) repo and verify the checksum before continuing:
+Pull the published genesis from the official [`worrellchain/networks`](https://github.com/worrellchain/networks/tree/main/worrell-testnet-2) repo and verify the checksum before continuing:
 
 ```bash
-curl -s https://raw.githubusercontent.com/worrellchain/networks/main/worrell-testnet-1/genesis.json \
+curl -s https://raw.githubusercontent.com/worrellchain/networks/main/worrell-testnet-2/genesis.json \
   -o ~/.worrell/config/genesis.json
+
+sha256sum ~/.worrell/config/genesis.json
+# expected: ed4555669ba42158ee97a59d9f4b527f8491833848a3e2440d38d127f89a018a
+```
+
+```bash
+jq -r '.chain_id, .genesis_time' ~/.worrell/config/genesis.json
+# worrell-testnet-2
+# 2026-11-10T08:00:00Z
 
 worrelld genesis validate-genesis
 ```
 
-Verify the sha256 checksum:
-
-```bash
-sha256sum ~/.worrell/config/genesis.json
-# expected: a81c507b12ba0678c3172394ff4bb03e1c3db60050cc5568c127a24ec19378fd
-```
-
-> ⚠️ If the checksum does not match, **do not continue**. Re-download the genesis file from the [official repo](https://github.com/worrellchain/networks/blob/main/worrell-testnet-1/genesis.json).
+> ⚠️ If the checksum does not match, **do not continue**. Re-download the genesis file from the [official repo](https://github.com/worrellchain/networks/blob/main/worrell-testnet-2/genesis.json) and do not edit it.
 
 ---
 
 ## Step 7 — Configure Peers (config.toml)
 
-Set the persistent peer in the `[p2p]` section of `config.toml`. The up-to-date peer list is published in [`worrell-testnet-1/chain.json`](https://github.com/worrellchain/networks/blob/main/worrell-testnet-1/chain.json) (`peers` section) — check it if this guide is older than a few weeks.
+The persistent peers are published in [`worrell-testnet-2/peers.txt`](https://github.com/worrellchain/networks/blob/main/worrell-testnet-2/peers.txt), one peer per line: the founder's node (`4ae3601a733c88a1b8f377774ff197dbd3e377c6@144.91.82.147:26656`) and the operator peers from the gentx memos. Set all of them at once:
 
 ```bash
-sed -i.bak 's|^persistent_peers *=.*|persistent_peers = "bb9164c1bd9ed9ff2c0fd9e09b23285698e231de@164.68.98.186:26656"|' "$WORRELL_HOME/config/config.toml"
+PEERS=$(curl -s https://raw.githubusercontent.com/worrellchain/networks/main/worrell-testnet-2/peers.txt | paste -sd, -)
+sed -i.bak "s|^persistent_peers *=.*|persistent_peers = \"$PEERS\"|" "$WORRELL_HOME/config/config.toml"
 ```
+
+> ⚠️ Do not copy peers from the gentx memos in the genesis: some of them carry private, placeholder or malformed addresses, and a malformed entry in `persistent_peers` stops the node at start (`could not add peers from persistent_peers field: invalid address`). Use `peers.txt`.
 
 Optional — advertise your public IP for inbound P2P:
 
@@ -310,8 +368,6 @@ Recommended additional settings:
 ```bash
 # Pruning (use "nothing" for archive nodes)
 sed -i -e 's/^pruning *=.*/pruning = "default"/' "$WORRELL_HOME/config/app.toml"
-sed -i -e 's/^pruning-keep-recent *=.*/pruning-keep-recent = "100"/' "$WORRELL_HOME/config/app.toml"
-sed -i -e 's/^pruning-interval *=.*/pruning-interval = "10"/' "$WORRELL_HOME/config/app.toml"
 ```
 
 By default the REST API (`1317`) and gRPC (`9090`) listen only on `localhost` — leave them that way unless you intend to serve public endpoints behind a reverse proxy.
@@ -339,13 +395,14 @@ sed -i.bak -e "s%:1317%:${WORRELL_PORT}317%g" \
 
 Apply to `config.toml`:
 
-> ⚠️ **Do NOT use a blanket `s/:26656/:XX656/g` replace on `config.toml`.** Your `persistent_peers` line (Step 7) also contains the literal string `:26656` — but that's the **remote** peer's port (`164.68.98.186:26656`) and must stay untouched. A generic global replace corrupts it into `164.68.98.186:${WORRELL_PORT}656`, which doesn't exist, and your node will loop forever with `dial tcp ...: i/o timeout`. The patterns below are anchored to the exact local `laddr`/`proxy_app` lines so they can never touch `persistent_peers`, `seeds`, or `external_address`'s IP.
+> ⚠️ **Do NOT use a blanket `s/:26656/:XX656/g` replace on `config.toml`.** Your `persistent_peers` line (Step 7) also contains the literal string `:26656` — but those are the **remote** peers' ports (for example `144.91.82.147:26656`) and must stay untouched. A generic global replace corrupts them into `144.91.82.147:${WORRELL_PORT}656`, which doesn't exist, and your node will loop forever with `dial tcp ...: i/o timeout`. The patterns below are anchored to the exact local `laddr`/`proxy_app`/`pprof_laddr` lines so they can never touch `persistent_peers`, `seeds`, or `external_address`'s IP.
 
 ```bash
 sed -i.bak \
   -e "s|^proxy_app = \"tcp://127.0.0.1:26658\"|proxy_app = \"tcp://127.0.0.1:${WORRELL_PORT}658\"|" \
   -e "s|^laddr = \"tcp://127.0.0.1:26657\"|laddr = \"tcp://127.0.0.1:${WORRELL_PORT}657\"|" \
   -e "s|^laddr = \"tcp://0.0.0.0:26656\"|laddr = \"tcp://0.0.0.0:${WORRELL_PORT}656\"|" \
+  -e "s|^pprof_laddr = \"localhost:6060\"|pprof_laddr = \"localhost:${WORRELL_PORT}060\"|" \
   -e "s|^prometheus_listen_addr = \":26660\"|prometheus_listen_addr = \":${WORRELL_PORT}660\"|" \
   "$WORRELL_HOME/config/config.toml"
 
@@ -356,13 +413,19 @@ sed -i.bak -E "s|^(external_address = \"[^:\"]+):26656\"|\1:${WORRELL_PORT}656\"
 Verify — and specifically confirm `persistent_peers` was **not** touched:
 
 ```bash
-grep -E '^persistent_peers' "$WORRELL_HOME/config/config.toml"
-# must still show ...@164.68.98.186:26656 — the REMOTE port never changes
+grep -E '^persistent_peers' "$WORRELL_HOME/config/config.toml" | tr ',' '\n' | head -3
+# must still show ...@144.91.82.147:26656 — the REMOTE ports never change
 ```
 
 ```bash
 grep -E ":(${WORRELL_PORT})" "$WORRELL_HOME/config/config.toml" | head -5
 grep -E ":(${WORRELL_PORT})" "$WORRELL_HOME/config/app.toml" | head -5
+```
+
+Point the client at the new RPC port:
+
+```bash
+worrelld config set client node tcp://localhost:${WORRELL_PORT}657
 ```
 
 > If you skip this step, the defaults (`26656`/`26657`/`1317`/`9090`) are used throughout the rest of this guide.
@@ -373,16 +436,15 @@ grep -E ":(${WORRELL_PORT})" "$WORRELL_HOME/config/app.toml" | head -5
 
 ```bash
 sed -i -e "s/prometheus = false/prometheus = true/" "$WORRELL_HOME/config/config.toml"
-sed -i -e 's/^prometheus_listen_addr *=.*/prometheus_listen_addr = ":26660"/' "$WORRELL_HOME/config/config.toml"
 ```
 
-Metrics become available at `http://127.0.0.1:26660/metrics`.
+Metrics become available at `http://127.0.0.1:26660/metrics` (or `${WORRELL_PORT}660` if you applied Step 9).
 
 ---
 
 ## Step 11 — Create Systemd Service
 
-Run the node under `systemd` **through Cosmovisor** so future upgrades are picked up automatically and the process restarts on failure — a node that restarts quickly after a crash is much less likely to be jailed for downtime.
+Run the node under `systemd` **through Cosmovisor** so upgrades are picked up automatically and the process restarts on failure — a node that restarts quickly after a crash is much less likely to be jailed for downtime.
 
 ```bash
 sudo bash -c "cat > /etc/systemd/system/worrelld.service" << EOF
@@ -400,8 +462,8 @@ LimitNOFILE=65535
 Environment="DAEMON_HOME=$HOME/.worrell"
 Environment="DAEMON_NAME=worrelld"
 Environment="UNSAFE_SKIP_BACKUP=true"
+Environment="DAEMON_ALLOW_DOWNLOAD_BINARIES=false"
 Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:$HOME/.worrell/cosmovisor/current/bin"
-Environment="LD_LIBRARY_PATH=$HOME/.worrell"
 
 [Install]
 WantedBy=multi-user.target
@@ -410,6 +472,8 @@ EOF
 sudo systemctl daemon-reload
 sudo systemctl enable worrelld
 ```
+
+> `DAEMON_ALLOW_DOWNLOAD_BINARIES=false`: Cosmovisor only runs binaries you placed and verified yourself (Step 4). `UNSAFE_SKIP_BACKUP=true` skips the data backup Cosmovisor takes at an upgrade height; remove it if you want that backup and have the disk space for it.
 
 ---
 
@@ -440,18 +504,26 @@ Expected output:
 worrelld status 2>&1 | jq '.sync_info | {latest_block_height, catching_up}'
 ```
 
-Compare against the public REST API / explorer:
+Compare against the HazenNetworkSolutions RPC:
 
 ```bash
-curl -s https://worrell.api.t.anode.team/cosmos/base/tendermint/v1beta1/blocks/latest \
-  | jq '.block.header.height'
+curl -s https://worrell-testnet-2-rpc.hazennetworksolutions.com/status \
+  | jq -r '.result.sync_info.latest_block_height'
 ```
 
-> ⚠️ Wait until `catching_up` is `false` before creating a validator. The network has State Sync enabled, allowing fast synchronization without downloading the full history — see the [official validator guide](https://github.com/worrellchain/worrell/blob/main/docs/RUNNING-A-NODE.md) if you want to configure it.
+When the node reaches height `534400`, the log shows `UPGRADE "v0.2.1" NEEDED at height: 534400`; Cosmovisor switches to `upgrades/v0.2.1/bin/worrelld`, restarts the node and the log shows `applying upgrade "v0.2.1" at height: 534400`. After that:
+
+```bash
+worrelld version                        # v0.2.1
+worrelld query upgrade applied v0.2.1   # 534400
+readlink $HOME/.worrell/cosmovisor/current
+```
+
+> ⚠️ Wait until `catching_up` is `false` before creating a validator. Syncing from genesis replays the whole history and takes hours. State Sync gets a fresh node to the chain head faster — see section 4.6 of the [official validator guide](https://github.com/worrellchain/worrell/blob/main/docs/RUNNING-A-NODE.md#46-fast-synchronization-with-state-sync-recommended). A node restored with State Sync from a point after height `534400` starts directly with `v0.2.1`: point `current` to it before starting (`ln -sfn $HOME/.worrell/cosmovisor/upgrades/v0.2.1 $HOME/.worrell/cosmovisor/current`).
 
 ---
 
-## Step 14 — Create a Wallet and Fund It (Faucet)
+## Step 14 — Create a Wallet and Fund It
 
 ```bash
 worrelld keys add wallet
@@ -471,10 +543,10 @@ Check your address:
 worrelld keys show wallet -a
 ```
 
-Request testnet funds from the faucet (500 WORRELL per request, rate-limited to once per hour per address):
+**Faucet:** the `worrell-testnet-2` faucet is **closed at the moment**. When it is open, it gives 100 WORRELL per request (one request per address, at most 3 per IP and 300 in total every 24 hours). Check the [network guide](https://github.com/worrellchain/networks/tree/main/worrell-testnet-2) and [t.me/worrellvalidators](https://t.me/worrellvalidators) for its status. The request, when it is open:
 
 ```bash
-curl -X POST http://164.68.98.186:4500 \
+curl -X POST http://144.91.82.147:4500 \
   -H "Content-Type: application/json" \
   -d "{\"address\":\"$(worrelld keys show wallet -a)\"}"
 ```
@@ -482,21 +554,23 @@ curl -X POST http://164.68.98.186:4500 \
 Check your balance:
 
 ```bash
+worrelld query bank balances $(worrelld keys show wallet -a)
+
+# or through the HazenNetworkSolutions RPC while your node is still syncing
 worrelld query bank balances $(worrelld keys show wallet -a) \
-  --node https://worrell.api.t.anode.team 2>/dev/null \
-  || worrelld query bank balances $(worrelld keys show wallet -a)
+  --node https://worrell-testnet-2-rpc.hazennetworksolutions.com:443
 ```
 
 ---
 
 ## Step 15 — Register as a Validator
 
-> The node must be **fully synchronized** (`catching_up: false`) before creating a validator.
+> The genesis validators of `worrell-testnet-2` joined with a gentx before the start. Every other validator joins with a normal `create-validator` transaction. The node must be **fully synchronized** (`catching_up: false`) first.
 
 ### 15.1 Get the consensus public key
 
 ```bash
-worrelld tendermint show-validator
+worrelld comet show-validator
 ```
 
 Returns a value like `{"@type":"/cosmos.crypto.ed25519.PubKey","key":"..."}`.
@@ -506,8 +580,8 @@ Returns a value like `{"@type":"/cosmos.crypto.ed25519.PubKey","key":"..."}`.
 ```bash
 cat > $HOME/validator.json << EOF
 {
-  "pubkey": $(worrelld tendermint show-validator),
-  "amount": "20000000000000uworrell",
+  "pubkey": $(worrelld comet show-validator),
+  "amount": "95000000uworrell",
   "moniker": "$MONIKER",
   "identity": "",
   "website": "",
@@ -526,7 +600,7 @@ EOF
 ```bash
 worrelld tx staking create-validator $HOME/validator.json \
   --from wallet \
-  --chain-id worrell-testnet-1 \
+  --chain-id worrell-testnet-2 \
   --gas auto \
   --gas-adjustment 1.5 \
   --gas-prices 0.025uworrell \
@@ -537,7 +611,7 @@ worrelld tx staking create-validator $HOME/validator.json \
 
 | Flag / field | Example value | Meaning |
 |--------------|-------------------|-------------|
-| `amount` | `20000000000000uworrell` | Initial self-delegation (20,000,000 WORRELL in this example). Adjust to your case and available balance. |
+| `amount` | `95000000uworrell` | Initial self-delegation (95 WORRELL in this example: one faucet request minus fees). Adjust to your available balance. |
 | `commission-rate` | `0.05` | Current commission: 5%. **Cannot be lower than the global network minimum (5%).** |
 | `commission-max-rate` | `0.25` | Maximum commission this validator allows itself. **Cannot be raised later** — choose carefully. |
 | `commission-max-change-rate` | `0.01` | Maximum commission change per day: 1%. |
@@ -553,7 +627,7 @@ worrelld tx staking create-validator $HOME/validator.json \
 worrelld query staking validator $(worrelld keys show wallet --bech val -a)
 ```
 
-Confirm `status` is `BOND_STATUS_BONDED` and `jailed` is `false`.
+Confirm `status` is `BOND_STATUS_BONDED` and `jailed` is `false`. The active set holds up to 100 validators.
 
 ---
 
@@ -567,7 +641,8 @@ Confirm `status` is `BOND_STATUS_BONDED` and `jailed` is `false`.
 | Minimum signed per window | 5% | Must sign at least 5% of blocks in the window |
 | Downtime slashing | 0.01% | Slash on jailing for inactivity |
 | Double-sign slashing | 5% + permanent tombstone | Slash for signing two blocks at the same height |
-| Jail duration (downtime) | 1 hour on testnet / 12h on mainnet | Minimum time jailed |
+| Jail duration (downtime) | 12 hours | Minimum time jailed |
+| Unbonding period | 3 days | Time for undelegated tokens to become liquid |
 
 To avoid jailing due to downtime:
 
@@ -580,7 +655,7 @@ To avoid jailing due to downtime:
 ### Check signing info
 
 ```bash
-worrelld query slashing signing-info $(worrelld tendermint show-address)
+worrelld query slashing signing-info $(worrelld comet show-address)
 ```
 
 Watch `missed_blocks_counter` and `jailed_until`.
@@ -590,7 +665,7 @@ Watch `missed_blocks_counter` and `jailed_until`.
 ```bash
 worrelld tx slashing unjail \
   --from wallet \
-  --chain-id worrell-testnet-1 \
+  --chain-id worrell-testnet-2 \
   --gas auto \
   --gas-adjustment 1.5 \
   --gas-prices 0.025uworrell \
@@ -622,8 +697,11 @@ sudo journalctl -u worrelld --since "1 hour ago"
 # Sync status
 worrelld status 2>&1 | jq '.sync_info | {latest_block_height, catching_up}'
 
+# Node ID
+worrelld comet show-node-id
+
 # Connected peers
-worrelld status 2>&1 | jq '.node_info.moniker'
+curl -s localhost:26657/net_info | jq '.result.n_peers'
 ```
 
 ### Wallet & Balance
@@ -645,20 +723,20 @@ worrelld query bank balances $(worrelld keys show wallet -a)
 # Delegate tokens
 worrelld tx staking delegate \
   $(worrelld keys show wallet --bech val -a) 1000000uworrell \
-  --from wallet --chain-id worrell-testnet-1 \
+  --from wallet --chain-id worrell-testnet-2 \
   --gas auto --gas-adjustment 1.5 --gas-prices 0.025uworrell -y
 
 # Redelegate tokens
 worrelld tx staking redelegate \
   $(worrelld keys show wallet --bech val -a) \
   <NEW_VALOPER> 1000000uworrell \
-  --from wallet --chain-id worrell-testnet-1 \
+  --from wallet --chain-id worrell-testnet-2 \
   --gas auto --gas-adjustment 1.5 --gas-prices 0.025uworrell -y
 
-# Undelegate tokens
+# Undelegate tokens (3-day unbonding)
 worrelld tx staking unbond \
   $(worrelld keys show wallet --bech val -a) 1000000uworrell \
-  --from wallet --chain-id worrell-testnet-1 \
+  --from wallet --chain-id worrell-testnet-2 \
   --gas auto --gas-adjustment 1.5 --gas-prices 0.025uworrell -y
 ```
 
@@ -667,14 +745,14 @@ worrelld tx staking unbond \
 ```bash
 # Withdraw all rewards
 worrelld tx distribution withdraw-all-rewards \
-  --from wallet --chain-id worrell-testnet-1 \
+  --from wallet --chain-id worrell-testnet-2 \
   --gas auto --gas-adjustment 1.5 --gas-prices 0.025uworrell -y
 
 # Withdraw commission
 worrelld tx distribution withdraw-rewards \
   $(worrelld keys show wallet --bech val -a) \
   --commission \
-  --from wallet --chain-id worrell-testnet-1 \
+  --from wallet --chain-id worrell-testnet-2 \
   --gas auto --gas-adjustment 1.5 --gas-prices 0.025uworrell -y
 ```
 
@@ -685,17 +763,18 @@ worrelld tx distribution withdraw-rewards \
 worrelld query gov proposals
 
 # Vote on a proposal
-worrelld tx gov vote 1 yes \
-  --from wallet --chain-id worrell-testnet-1 \
+worrelld tx gov vote <PROPOSAL_ID> yes \
+  --from wallet --chain-id worrell-testnet-2 \
   --gas auto --gas-adjustment 1.5 --gas-prices 0.025uworrell -y
 ```
 
-Governance parameters:
+Governance parameters on `worrell-testnet-2`:
 
 | Parameter | Standard | Expedited |
 |---|---|---|
 | Minimum deposit | 1,500 WORRELL | 7,500 WORRELL |
-| Voting period (mainnet) | 5 days | 24 hours |
+| Deposit period | 14 days | 14 days |
+| Voting period | 7 days | 24 hours |
 | Quorum | 33.4% | 33.4% |
 | Pass threshold | 50% | 66.7% |
 | Veto threshold | 33.4% | 33.4% |
@@ -710,16 +789,16 @@ worrelld tx staking edit-validator \
   --website "https://your-website.com" \
   --security-contact "your@email.com" \
   --details "Your validator description" \
-  --from wallet --chain-id worrell-testnet-1 \
+  --from wallet --chain-id worrell-testnet-2 \
   --gas auto --gas-adjustment 1.5 --gas-prices 0.025uworrell -y
 
 # Unjail validator
 worrelld tx slashing unjail \
-  --from wallet --chain-id worrell-testnet-1 \
+  --from wallet --chain-id worrell-testnet-2 \
   --gas auto --gas-adjustment 1.5 --gas-prices 0.025uworrell -y
 
 # Check signing info
-worrelld query slashing signing-info $(worrelld tendermint show-address)
+worrelld query slashing signing-info $(worrelld comet show-address)
 ```
 
 ### Cosmovisor Upgrades
@@ -730,7 +809,7 @@ cp <new-worrelld-binary> $HOME/.worrell/cosmovisor/upgrades/<UPGRADE-NAME>/bin/w
 chmod +x $HOME/.worrell/cosmovisor/upgrades/<UPGRADE-NAME>/bin/worrelld
 ```
 
-Cosmovisor automatically swaps to the new binary and restarts `worrelld` once the upgrade height is reached — no manual `systemctl` intervention needed.
+Cosmovisor automatically swaps to the new binary and restarts `worrelld` once the upgrade height is reached — no manual `systemctl` intervention needed. Place the binary **before** the height; if the node already stopped at the height, place it with the node stopped and point `current` to `upgrades/<UPGRADE-NAME>` before starting (see [UPGRADES.md](https://github.com/worrellchain/worrell/blob/main/docs/UPGRADES.md)).
 
 ---
 

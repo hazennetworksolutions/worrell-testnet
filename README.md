@@ -3,12 +3,12 @@
 # ⛓️ Worrell Testnet — Full Node & Validator Setup Guide
 
 **A complete guide to running a Worrell testnet full node and registering as a validator**
-*Prebuilt binary or build from source, genesis, peers, systemd service, and validator creation — step by step.*
+*Prebuilt binary or build from source, genesis, peers, the v0.2.1 upgrade, systemd service, and validator creation — step by step.*
 
-[![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04+-E95420?style=flat-square&logo=ubuntu&logoColor=white)](https://ubuntu.com)
+[![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04-E95420?style=flat-square&logo=ubuntu&logoColor=white)](https://ubuntu.com)
 [![Worrell](https://img.shields.io/badge/Worrell-Testnet-6C4DF6?style=flat-square)](https://worrellchain.com)
-[![Version](https://img.shields.io/badge/Node%20Version-v0.1.2-brightgreen?style=flat-square)](https://github.com/worrellchain/worrell/releases/tag/v0.1.2)
-[![Chain ID](https://img.shields.io/badge/Chain%20ID-worrell--testnet--1-blue?style=flat-square)](https://github.com/worrellchain/networks)
+[![Version](https://img.shields.io/badge/Node%20Version-v0.2.1-brightgreen?style=flat-square)](https://github.com/worrellchain/worrell/releases/tag/v0.2.1)
+[![Chain ID](https://img.shields.io/badge/Chain%20ID-worrell--testnet--2-blue?style=flat-square)](https://github.com/worrellchain/networks/tree/main/worrell-testnet-2)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-yellow?style=flat-square)](LICENSE)
 
 [hazennetworksolutions.com](https://hazennetworksolutions.com)
@@ -17,10 +17,12 @@
 
 ---
 
+> **Note:** `worrell-testnet-1` closed on 24 November 2026. This guide is for `worrell-testnet-2`.
+
 > **Author:** HazenNetworkSolutions
-> **Network:** Worrell Testnet (Chain ID: worrell-testnet-1)
-> **Version:** v0.1.2
-> **Last Updated:** September 2026
+> **Network:** Worrell Testnet (Chain ID: worrell-testnet-2)
+> **Version:** v0.2.1
+> **Last Updated:** December 2026
 
 ---
 
@@ -34,17 +36,19 @@
 
 ## 📋 Overview
 
-Worrell is a sovereign proof-of-stake blockchain built on the Cosmos SDK (v0.53.6) and CometBFT, purpose-built for payments and energy infrastructure rather than as a general-purpose chain. It targets fast, low-fee value transfer (min gas price `0.025uworrell`, ~5–6s block time) and is designed as settlement/coordination infrastructure for energy markets and machine-to-machine payments, with IBC ready to be enabled by governance once the network stabilizes.
+Worrell is a sovereign proof-of-stake blockchain built on the Cosmos SDK (v0.53.9) and CometBFT (v0.38.27), purpose-built for payments and energy infrastructure rather than as a general-purpose chain. It targets fast, low-fee value transfer (min gas price `0.025uworrell`, ~5–6s block time).
 
-The testnet (`worrell-testnet-1`) is live and open to node operators — up to 100 validator seats, 80% of the fixed 1,000,000,000 WORRELL genesis supply allocated to the community (treasury, airdrop, incentives, reserve), with founder tokens locked under a 4-year vesting schedule with a 1-year cliff.
+`worrell-testnet-2` started on 10 November 2026 at 08:00 UTC from a gentx genesis ceremony, the same way mainnet will start: 45 genesis validators (the founder node and 44 operators). Network parameters are the mainnet ones, except the unbonding period (3 days instead of 21). IBC is closed at genesis. The chain was upgraded to `v0.2.1` (security patch) at height `534400` by governance proposal #4. HazenNetworkSolutions runs a genesis validator on this network.
 
 - Official Website: [worrellchain.com](https://worrellchain.com)
 - Node Source: [github.com/worrellchain/worrell](https://github.com/worrellchain/worrell)
-- Network Configs / Genesis: [github.com/worrellchain/networks](https://github.com/worrellchain/networks)
+- Network Guide / Genesis: [worrellchain/networks — worrell-testnet-2](https://github.com/worrellchain/networks/tree/main/worrell-testnet-2)
 - Validator Guide (upstream): [worrellchain/worrell — docs/RUNNING-A-NODE.md](https://github.com/worrellchain/worrell/blob/main/docs/RUNNING-A-NODE.md)
-- Explorer: [test.anode.team/worrell](https://test.anode.team/worrell) (community-run by ANODE.TEAM)
-- Public REST API: [worrell.api.t.anode.team](https://worrell.api.t.anode.team) (community-run by ANODE.TEAM)
-- Faucet: `POST http://164.68.98.186:4500` with `{"address":"worrell1..."}` (500 WORRELL, rate-limited to once/hour per address)
+- Upgrade Guide (upstream): [worrellchain/worrell — docs/UPGRADES.md](https://github.com/worrellchain/worrell/blob/main/docs/UPGRADES.md)
+- Explorer: [explorer.hazennetworksolutions.com/worrell-testnet-2](https://explorer.hazennetworksolutions.com/worrell-testnet-2/) (HazenNetworkSolutions) · [xplr.crptcpchk.com/worrell-t2](https://xplr.crptcpchk.com/worrell-t2) (community, by crptcpchk) · [explorer.bonynode.online/worrell-testnet-2](https://explorer.bonynode.online/worrell-testnet-2) (community, by BonyNode)
+- RPC: [worrell-testnet-2-rpc.hazennetworksolutions.com](https://worrell-testnet-2-rpc.hazennetworksolutions.com) (HazenNetworkSolutions)
+- REST API: [worrell-testnet-2-api.hazennetworksolutions.com](https://worrell-testnet-2-api.hazennetworksolutions.com) (HazenNetworkSolutions)
+- Faucet: closed at the moment (see the [network guide](https://github.com/worrellchain/networks/tree/main/worrell-testnet-2) for its status)
 - Validator Announcements: Telegram [t.me/worrellvalidators](https://t.me/worrellvalidators)
 - Support: [GitHub Discussions](https://github.com/worrellchain/worrell/discussions) · [hello@worrellchain.com](mailto:hello@worrellchain.com)
 
@@ -52,16 +56,20 @@ The testnet (`worrell-testnet-1`) is live and open to node operators — up to 1
 
 | Field | Value |
 |---|---|
-| Chain ID | `worrell-testnet-1` |
-| Binary | `worrelld` (Cosmos SDK v0.53.6, CometBFT) |
+| Chain ID | `worrell-testnet-2` |
+| Binary | `worrelld` v0.2.1 (Cosmos SDK v0.53.9, CometBFT v0.38.27) |
+| Genesis binary | `worrelld` v0.2.0 (until height `534400`) |
+| Upgrade `v0.2.1` | Height `534400`, governance proposal #4 (applied) |
 | Token | WORRELL (base denom `uworrell`, 6 decimals) |
 | Bech32 prefix | `worrell` |
 | Min gas price | `0.025uworrell` |
-| Genesis sha256 | `a81c507b12ba0678c3172394ff4bb03e1c3db60050cc5568c127a24ec19378fd` |
-| Persistent peer | `bb9164c1bd9ed9ff2c0fd9e09b23285698e231de@164.68.98.186:26656` |
+| Genesis time | `2026-11-10T08:00:00Z` |
+| Genesis sha256 | `ed4555669ba42158ee97a59d9f4b527f8491833848a3e2440d38d127f89a018a` |
+| Persistent peers | [`worrell-testnet-2/peers.txt`](https://github.com/worrellchain/networks/blob/main/worrell-testnet-2/peers.txt) |
 | Max validators | 100 |
 | Min commission (global) | 5% |
-| Unbonding period | 1 hour (testnet) / 21 days (mainnet) |
+| Unbonding period | 3 days |
+| Downtime jail duration | 12 hours |
 
 ---
 
